@@ -1,0 +1,1 @@
+{ global: HMI; vk_icdGetInstanceProcAddr; vk_icdNegotiateLoaderICDInterfaceVersion; vk_icdGetPhysicalDeviceProcAddr; local: *; };

@@ -1,0 +1,28 @@
+name: driver
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on software Vulkan
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq mesa-vulkan-drivers glslang-tools libvulkan-dev > /dev/null
+          sh scripts/test.sh
+      - name: Build for Android
+        run: ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}" sh scripts/build_android.sh
+      # a new number in VERSION publishes it
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V is already published"; exit 0; fi
+          gh release create "v$V" "build/android/roschel-mali-driver-$V.zip" --target "$GITHUB_SHA" --title "Roschel Mali Driver $V" --notes-file CHANGELOG.md
